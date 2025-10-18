@@ -1,0 +1,307 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+if PlayerGui:FindFirstChild("TestGUI") then
+	PlayerGui.TestGUI:Destroy()
+end
+
+local gui = Instance.new("ScreenGui", PlayerGui)
+gui.Name = "TestGUI"
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0, 350, 0, 320)
+main.Position = UDim2.new(0.05, 0, 0.3, 0)
+main.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+main.BorderSizePixel = 0
+local mainCorner = Instance.new("UICorner", main)
+mainCorner.CornerRadius = UDim.new(0, 12)
+
+local titleBar = Instance.new("Frame", main)
+titleBar.Size = UDim2.new(1, 0, 0, 36)
+titleBar.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+local titleBarCorner = Instance.new("UICorner", titleBar)
+titleBarCorner.CornerRadius = UDim.new(0, 12)
+
+local title = Instance.new("TextLabel", titleBar)
+title.Text = "Test GUI"
+title.Size = UDim2.new(1, 0, 1, 0)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.FredokaOne
+title.TextColor3 = Color3.fromRGB(90, 160, 255)
+title.TextStrokeTransparency = 0.4
+title.TextStrokeColor3 = Color3.fromRGB(10, 20, 40)
+title.TextScaled = true
+
+local divider = Instance.new("Frame", main)
+divider.Size = UDim2.new(1, -20, 0, 1)
+divider.Position = UDim2.new(0, 10, 0, 36)
+divider.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+divider.BorderSizePixel = 0
+
+local dragging = false
+local dragOffset
+titleBar.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragOffset = Vector2.new(input.Position.X - main.AbsolutePosition.X, input.Position.Y - main.AbsolutePosition.Y)
+	end
+end)
+UserInputService.InputChanged:Connect(function(input)
+	if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		main.Position = UDim2.new(0, input.Position.X - dragOffset.X, 0, input.Position.Y - dragOffset.Y)
+	end
+end)
+UserInputService.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = false
+	end
+end)
+
+local sidebar = Instance.new("Frame", main)
+sidebar.Size = UDim2.new(0, 90, 1, -37)
+sidebar.Position = UDim2.new(0, 0, 0, 37)
+sidebar.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+sidebar.BorderSizePixel = 0
+local sidebarCorner = Instance.new("UICorner", sidebar)
+sidebarCorner.CornerRadius = UDim.new(0, 0, 0, 12)
+
+local content = Instance.new("Frame", main)
+content.Size = UDim2.new(1, -100, 1, -47)
+content.Position = UDim2.new(0, 100, 0, 47)
+content.BackgroundTransparency = 1
+
+local function createButton(parent, y, text)
+	local btn = Instance.new("TextButton", parent)
+	btn.Size = UDim2.new(1, -10, 0, 35)
+	btn.Position = UDim2.new(0, 5, 0, y)
+	btn.BackgroundColor3 = Color3.fromRGB(60, 60, 90)
+	btn.Text = text
+	btn.Font = Enum.Font.GothamBold
+	btn.TextSize = 13
+	btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	btn.AutoButtonColor = false
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+	btn.MouseButton1Click:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(80, 130, 255)}):Play()
+		task.wait(0.15)
+		TweenService:Create(btn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(60, 60, 90)}):Play()
+	end)
+	return btn
+end
+
+local function createToggle(parent, y, text)
+	local f = Instance.new("Frame", parent)
+	f.Size = UDim2.new(1, -10, 0, 35)
+	f.Position = UDim2.new(0, 5, 0, y)
+	f.BackgroundTransparency = 1
+
+	local label = Instance.new("TextLabel", f)
+	label.Size = UDim2.new(0.6, 0, 1, 0)
+	label.BackgroundTransparency = 1
+	label.Text = text
+	label.Font = Enum.Font.Gotham
+	label.TextSize = 13
+	label.TextColor3 = Color3.fromRGB(230, 230, 230)
+	label.TextXAlignment = Enum.TextXAlignment.Left
+
+	local button = Instance.new("TextButton", f)
+	button.Size = UDim2.new(0.3, 0, 0.7, 0)
+	button.Position = UDim2.new(0.65, 0, 0.15, 0)
+	button.BackgroundColor3 = Color3.fromRGB(70, 70, 90)
+	button.Text = "OFF"
+	button.Font = Enum.Font.GothamBold
+	button.TextSize = 11
+	button.TextColor3 = Color3.fromRGB(200, 200, 200)
+	button.AutoButtonColor = false
+	Instance.new("UICorner", button).CornerRadius = UDim.new(0, 8)
+	local state = false
+	button.MouseButton1Click:Connect(function()
+		state = not state
+		button.Text = state and "ON" or "OFF"
+		TweenService:Create(button, TweenInfo.new(0.2), {
+			BackgroundColor3 = state and Color3.fromRGB(90, 150, 255) or Color3.fromRGB(70, 70, 90)
+		}):Play()
+	end)
+end
+
+local function createSlider(parent, y, text, min, max, default)
+	local f = Instance.new("Frame", parent)
+	f.Size = UDim2.new(1, -10, 0, 50)
+	f.Position = UDim2.new(0, 5, 0, y)
+	f.BackgroundTransparency = 1
+
+	local label = Instance.new("TextLabel", f)
+	label.Size = UDim2.new(1, 0, 0, 20)
+	label.BackgroundTransparency = 1
+	label.Text = text .. " (" .. default .. ")"
+	label.Font = Enum.Font.Gotham
+	label.TextColor3 = Color3.fromRGB(230, 230, 230)
+	label.TextSize = 13
+	label.TextXAlignment = Enum.TextXAlignment.Left
+
+	local bar = Instance.new("Frame", f)
+	bar.Size = UDim2.new(1, 0, 0, 6)
+	bar.Position = UDim2.new(0, 0, 0, 25)
+	bar.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
+	bar.BorderSizePixel = 0
+	Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
+
+	local fill = Instance.new("Frame", bar)
+	fill.BackgroundColor3 = Color3.fromRGB(90, 150, 255)
+	fill.BorderSizePixel = 0
+	fill.Size = UDim2.new((default - min) / (max - min), 0, 1, 0)
+	Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
+
+	local circle = Instance.new("Frame", bar)
+	circle.Size = UDim2.new(0, 16, 0, 16)
+	circle.Position = UDim2.new((default - min) / (max - min), -8, 0.5, -8)
+	circle.BackgroundColor3 = Color3.fromRGB(120, 180, 255)
+	circle.BorderSizePixel = 0
+	Instance.new("UICorner", circle).CornerRadius = UDim.new(1, 0)
+
+	local dragging = false
+	local function update(x)
+		local percent = math.clamp((x - bar.AbsolutePosition.X) / bar.AbsoluteSize.X, 0, 1)
+		local val = math.floor(min + (max - min) * percent)
+		fill.Size = UDim2.new(percent, 0, 1, 0)
+		circle.Position = UDim2.new(percent, -8, 0.5, -8)
+		label.Text = text .. " (" .. val .. ")"
+	end
+	bar.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			update(i.Position.X)
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(i)
+		if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+			update(i.Position.X)
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+			dragging = false
+		end
+	end)
+end
+
+local function createDropdown(parent, y, text, options)
+	local f = Instance.new("Frame", parent)
+	f.Size = UDim2.new(1, -10, 0, 35)
+	f.Position = UDim2.new(0, 5, 0, y)
+	f.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
+	f.ClipsDescendants = true
+	Instance.new("UICorner", f).CornerRadius = UDim.new(0, 8)
+
+	local label = Instance.new("TextLabel", f)
+	label.Size = UDim2.new(0.75, 0, 1, 0)
+	label.BackgroundTransparency = 1
+	label.Text = text
+	label.Font = Enum.Font.Gotham
+	label.TextSize = 13
+	label.TextColor3 = Color3.fromRGB(255, 255, 255)
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.Position = UDim2.new(0.05, 0, 0, 0)
+
+	local arrow = Instance.new("TextLabel", f)
+	arrow.Size = UDim2.new(0.2, 0, 1, 0)
+	arrow.Position = UDim2.new(0.8, 0, 0, 0)
+	arrow.BackgroundTransparency = 1
+	arrow.Text = "▼"
+	arrow.Font = Enum.Font.GothamBold
+	arrow.TextSize = 12
+	arrow.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+	local list = Instance.new("Frame", f)
+	list.Size = UDim2.new(1, 0, 0, 0)
+	list.Position = UDim2.new(0, 0, 1, 5)
+	list.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+	list.BorderSizePixel = 0
+	list.ClipsDescendants = true
+	list.ZIndex = 2
+	Instance.new("UICorner", list).CornerRadius = UDim.new(0, 8)
+
+	local open = false
+	for i, name in ipairs(options) do
+		local opt = Instance.new("TextButton", list)
+		opt.Size = UDim2.new(1, -10, 0, 25)
+		opt.Position = UDim2.new(0, 5, 0, (i - 1) * 28)
+		opt.BackgroundColor3 = Color3.fromRGB(60, 60, 90)
+		opt.Text = name
+		opt.Font = Enum.Font.Gotham
+		opt.TextSize = 13
+		opt.TextColor3 = Color3.fromRGB(255, 255, 255)
+		opt.ZIndex = 3
+		opt.AutoButtonColor = false
+		Instance.new("UICorner", opt).CornerRadius = UDim.new(0, 6)
+		opt.MouseButton1Click:Connect(function()
+			label.Text = text .. ": " .. name
+			open = false
+			arrow.Text = "▼"
+			TweenService:Create(list, TweenInfo.new(0.3), {Size = UDim2.new(1, 0, 0, 0)}):Play()
+		end)
+		opt.MouseEnter:Connect(function()
+			TweenService:Create(opt, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(80, 80, 110)}):Play()
+		end)
+		opt.MouseLeave:Connect(function()
+			TweenService:Create(opt, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(60, 60, 90)}):Play()
+		end)
+	end
+	
+	f.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+			open = not open
+			arrow.Text = open and "▲" or "▼"
+			local target = open and UDim2.new(1, 0, 0, #options * 28 + 5) or UDim2.new(1, 0, 0, 0)
+			TweenService:Create(list, TweenInfo.new(0.3), {Size = target}):Play()
+		end
+	end)
+end
+
+local tab1 = Instance.new("Frame", content)
+tab1.Size = UDim2.new(1, 0, 1, 0)
+tab1.BackgroundTransparency = 1
+createToggle(tab1, 10, "Switch")
+createButton(tab1, 50, "Button 1")
+createSlider(tab1, 95, "Test Slider", 0, 100, 50)
+createDropdown(tab1, 150, "Test Dropdown", {"Button 1", "Button 2", "Button 3"})
+
+local tab2 = Instance.new("Frame", content)
+tab2.Size = UDim2.new(1, 0, 1, 0)
+tab2.BackgroundTransparency = 1
+local txt = Instance.new("TextLabel", tab2)
+txt.Text = "It's empty here."
+txt.Size = UDim2.new(1, 0, 1, 0)
+txt.Font = Enum.Font.Gotham
+txt.TextColor3 = Color3.fromRGB(180, 180, 180)
+txt.TextTransparency = 0.6
+txt.TextSize = 16
+txt.BackgroundTransparency = 1
+txt.TextYAlignment = Enum.TextYAlignment.Center
+
+tab2.Visible = false
+
+local function switchTab(tab)
+	tab1.Visible = false
+	tab2.Visible = false
+	tab.Visible = true
+end
+
+local btn1 = createButton(sidebar, 10, "Test Tab")
+btn1.MouseButton1Click:Connect(function() switchTab(tab1) end)
+local btn2 = createButton(sidebar, 55, "Test Tab 2")
+btn2.MouseButton1Click:Connect(function() switchTab(tab2) end)
+switchTab(tab1)
+
+local hidden = false
+UserInputService.InputBegan:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.Z then
+		hidden = not hidden
+		TweenService:Create(main, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{Position = hidden and UDim2.new(main.Position.X.Scale, main.Position.X.Offset, 1.5, 0) or UDim2.new(0.05, 0, 0.3, 0)}):Play()
+	end
+end)
